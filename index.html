@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commerce Agent: an AI sales assistant for your online store</title>
+<meta name="description" content="Commerce Agent chats with your shoppers, finds the right products, handles sizes and colours, and takes the order with Stripe, right inside the chat. Add it to any website with one line.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3f5f4;
+    --white: #ffffff;
+    --ink: #16202a;
+    --muted: #56606b;
+    --line: #d7dddb;
+    --blue: #1f4e8c;
+    --blue-deep: #163a69;
+    --tag: #f2c230;
+    --tag-soft: #fbeaa8;
+    --wrap: 1120px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.6 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  img, video { display: block; max-width: 100%; }
+  a { color: var(--blue); }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--tag);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
+
+  /* Header */
+  .site-head { padding: 20px 0; }
+  .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .wordmark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .wordmark svg { width: 30px; height: 30px; flex: none; }
+  .head-links { display: flex; align-items: center; gap: 22px; font-size: 16px; }
+  .head-links a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .head-links a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
+  .head-links .hide-sm { display: inline; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 22px; border-radius: 999px;
+    font: 700 16px/1 inherit; font-family: inherit; text-decoration: none;
+    border: 2px solid var(--blue); cursor: pointer;
+  }
+  .btn-primary { background: var(--blue); color: var(--white); }
+  .btn-primary:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+  .btn-quiet { background: transparent; color: var(--blue); }
+  .btn-quiet:hover { background: var(--white); }
+  .head-links .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
+
+  /* Hero */
+  .hero { padding: 40px 0 88px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  .hero h1 {
+    margin: 0 0 22px;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    max-width: 12ch;
+  }
+  .hero .lede { margin: 0 0 32px; font-size: 20px; color: var(--muted); max-width: 34em; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-note { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
+
+  /* The receipt: the one bold element */
+  .receipt-wrap { position: relative; justify-self: center; width: min(400px, 100%); }
+  .receipt {
+    position: relative;
+    background: var(--white);
+    padding: 26px 26px 34px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px;
+    line-height: 1.55;
+    box-shadow: 0 1px 0 var(--line), 0 24px 48px -28px rgba(22, 32, 42, .45);
+    transform: rotate(1.2deg);
+    /* torn bottom edge */
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+                  conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 10px repeat-x;
+            mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+                  conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 10px repeat-x;
+  }
+  .receipt .r-head { text-align: center; margin-bottom: 18px; }
+  .receipt .r-head strong { display: block; font-weight: 500; font-size: 15px; }
+  .receipt .r-head span { color: var(--muted); font-size: 13px; }
+  .bubble {
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.45;
+    padding: 10px 14px; border-radius: 14px; margin: 0 0 10px; max-width: 88%;
+  }
+  .bubble.shopper { margin-left: auto; background: #e6eef8; border-bottom-right-radius: 4px; }
+  .bubble.agent { background: var(--paper); border-bottom-left-radius: 4px; }
+  .r-rule { border: 0; border-top: 1px dashed #b9c1c6; margin: 18px 0 14px; }
+  .r-row { display: flex; justify-content: space-between; gap: 12px; }
+  .r-row.muted { color: var(--muted); }
+  .r-total { font-weight: 500; font-size: 16px; margin-top: 8px; }
+  .r-total span:last-child { background: linear-gradient(transparent 55%, var(--tag) 55%); padding: 0 2px; }
+  .r-foot { margin-top: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  .js .print:not(.go) > * { opacity: 0; }
+  .print.go > * { animation: print .45s ease-out both; }
+  .print > *:nth-child(1) { animation-delay: .1s; }
+  .print > *:nth-child(2) { animation-delay: .5s; }
+  .print > *:nth-child(3) { animation-delay: 1.1s; }
+  .print > *:nth-child(4) { animation-delay: 1.7s; }
+  .print > *:nth-child(5) { animation-delay: 2.2s; }
+  .print > *:nth-child(6) { animation-delay: 2.45s; }
+  .print > *:nth-child(7) { animation-delay: 2.7s; }
+  .print > *:nth-child(8) { animation-delay: 2.95s; }
+  .print > *:nth-child(9) { animation-delay: 3.25s; }
+  .print > *:nth-child(10) { animation-delay: 3.6s; }
+  @keyframes print { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .print.go > * { animation: none; }
+    .js .print:not(.go) > * { opacity: 1; }
+  }
+
+  /* Sections */
+  section { padding: 88px 0; }
+  .section-white { background: var(--white); }
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    max-width: 20ch;
+  }
+  .section-intro { margin: 0 0 44px; color: var(--muted); font-size: 19px; max-width: 36em; }
+
+  /* A shopping trip: step list + one player */
+  .trip { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li { counter-increment: step; }
+  .steps button {
+    width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+    font: inherit; color: var(--muted);
+    display: grid; grid-template-columns: 34px 1fr; gap: 6px 10px;
+    padding: 14px 12px; border-radius: 10px;
+  }
+  .steps button::before {
+    content: counter(step);
+    grid-row: span 2;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--line); color: var(--muted);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  .steps .s-title { font-weight: 700; color: var(--ink); }
+  .steps .s-text { font-size: 15px; line-height: 1.45; }
+  .steps button:hover { background: var(--paper); }
+  .steps button[aria-pressed="true"] { background: var(--paper); }
+  .steps button[aria-pressed="true"]::before { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .player { position: sticky; top: 24px; }
+  .screen {
+    border-radius: 14px; overflow: hidden; background: #e9edec;
+    border: 1px solid var(--line);
+    aspect-ratio: 16 / 9;
+  }
+  .screen video { width: 100%; height: 100%; object-fit: cover; }
+  .player .screen { aspect-ratio: 733 / 720; max-width: 560px; }
+  .player figcaption { margin-top: 12px; font-size: 15px; color: var(--muted); }
+
+  /* Behind the counter */
+  .counter-rows { display: grid; gap: 72px; }
+  .counter-row { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px; align-items: center; }
+  .counter-row:nth-child(even) .counter-text { order: 2; }
+  .counter-row h3 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
+  .counter-row p { margin: 0; color: var(--muted); max-width: 30em; }
+  .counter-row .screen { aspect-ratio: auto; }
+  .counter-row video { aspect-ratio: 16 / 9; object-fit: cover; }
+
+  /* Setup */
+  .setup { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: setup; }
+  .setup li { min-width: 0; counter-increment: setup; border-top: 3px solid var(--ink); padding-top: 18px; }
+  .setup li::before { content: "Step " counter(setup); display: block; font-weight: 700; color: var(--blue); margin-bottom: 6px; font-size: 15px; }
+  .setup h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; }
+  .setup p { margin: 0; color: var(--muted); }
+  code.snippet {
+    display: block; margin-top: 14px; padding: 12px 14px; border-radius: 8px;
+    background: var(--ink); color: #e8eef2; font: 13px/1.5 "IBM Plex Mono", monospace;
+    overflow-x: auto; white-space: nowrap;
+  }
+
+  /* Pricing */
+  .prices { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--white); }
+  .price { padding: 32px; }
+  .price + .price { border-left: 2px solid var(--ink); }
+  .price h3 { margin: 0 0 4px; font-size: 22px; }
+  .price .amount { font-size: 48px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 4px; }
+  .price .per { color: var(--muted); font-size: 16px; }
+  .price ul { margin: 20px 0 0; padding-left: 20px; }
+  .price li { margin-bottom: 6px; }
+  .pilot {
+    margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
+    padding: 22px 26px; border-radius: 16px; background: var(--tag-soft);
+  }
+  .pilot p { margin: 0; max-width: 40em; }
+  .pilot strong { font-size: 19px; }
+  .ai-cost { margin: 18px 0 0; color: var(--muted); font-size: 15px; max-width: 46em; }
+
+  /* FAQ */
+  .faq { max-width: 760px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    cursor: pointer; list-style: none; padding: 20px 36px 20px 0; position: relative;
+    font-weight: 700; font-size: 19px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px;
+    border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    transform: translateY(-70%) rotate(45deg); transition: transform .2s;
+  }
+  .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq details p { margin: 0 0 20px; color: var(--muted); max-width: 40em; }
+
+  /* Closing + footer */
+  .closing { text-align: left; }
+  .closing .hero-actions { margin-top: 8px; }
+  footer { padding: 36px 0 48px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--muted); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero .wrap, .trip, .counter-row { grid-template-columns: 1fr; }
+    .hero { padding-top: 16px; }
+    .receipt-wrap { margin-top: 8px; }
+    .counter-row:nth-child(even) .counter-text { order: 0; }
+    .player { position: static; order: -1; }
+    .setup { grid-template-columns: 1fr; gap: 32px; }
+    .prices { grid-template-columns: 1fr; }
+    .price + .price { border-left: 0; border-top: 2px solid var(--ink); }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .head-links .hide-sm { display: none; }
+    .wordmark, .head-links .btn { white-space: nowrap; }
+    .wordmark { font-size: 17px; }
+    .head-links .btn { padding: 0 14px; font-size: 14px; }
+    .hero .lede { font-size: 18px; }
+    .hero-actions .btn { width: 100%; }
+    .price { padding: 24px; }
+    .receipt { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Commerce Agent home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f4e8c"/><path d="M8 11.5c0-1.9 1.6-3.5 3.5-3.5h9c1.9 0 3.5 1.6 3.5 3.5v6c0 1.9-1.6 3.5-3.5 3.5H14l-4.6 3.6c-.5.4-1.4 0-1.4-.7z" fill="#fff"/><path d="M12.5 14.5h7" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Commerce Agent
+    </a>
+    <nav class="head-links" aria-label="Main">
+      <a class="hide-sm" href="#how-it-sells">How it sells</a>
+      <a class="hide-sm" href="#pricing">Pricing</a>
+      <a class="btn btn-primary" href="#how-it-sells">Watch it in action</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-title">Your best salesperson, in the chat box.</h1>
+        <p class="lede">Commerce Agent talks with your shoppers, finds what they're looking for, sorts out sizes and colours, and takes the order with Stripe, all inside the chat. It works on any website, including Shopify.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#how-it-sells">Watch it in action</a>
+          <a class="btn btn-quiet" href="#pricing">Apply for the free pilot</a>
+        </div>
+        <p class="hero-note">Free 30-day pilot for the first five stores.</p>
+      </div>
+
+      <div class="receipt-wrap">
+        <div class="receipt" role="img" aria-label="A chat where a shopper asks for two tees in medium and the assistant adds them to the cart, followed by a paid receipt for 48 dollars.">
+          <div class="print">
+            <div class="r-head"><strong>Northwind Outfitters</strong><span>Chat at 10:33 PM</span></div>
+            <p class="bubble shopper">Do you have the organic logo tee in medium? I need two.</p>
+            <p class="bubble agent">Yes, 22 left in M. I've added 2 to your cart. Want to check out now?</p>
+            <p class="bubble shopper">Yes please.</p>
+            <hr class="r-rule">
+            <div class="r-row"><span>2 x Organic Logo Tee, M</span><span>$48.00</span></div>
+            <div class="r-row muted"><span>Shipping</span><span>Free</span></div>
+            <div class="r-row r-total"><span>Paid</span><span>$48.00</span></div>
+            <div class="r-row muted"><span>Card, through Stripe</span><span>Order 1042</span></div>
+            <p class="r-foot">Sold in the chat. Nobody was at the desk.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-white" id="how-it-sells" aria-labelledby="trip-title">
+    <div class="wrap">
+      <h2 id="trip-title">One conversation, from question to paid order</h2>
+      <p class="section-intro">These clips are from the demo store. Pick a moment to watch it.</p>
+
+      <div class="trip">
+        <ol class="steps" id="steps">
+          <li><button type="button" aria-pressed="true" data-clip="02-finds-products-with-photos" data-caption="&ldquo;A gift for someone who loves cooking, under $50.&rdquo; The assistant searches the catalog and answers with photos.">
+            <span class="s-title">Finds the right products</span><span class="s-text">Understands what shoppers mean, not just keywords.</span></button></li>
+          <li><button type="button" aria-pressed="false" data-clip="03-compares-products" data-caption="The shopper can't decide between two products. The assistant lays out the differences.">
+            <span class="s-title">Compares options</span><span class="s-text">Price, ratings and what each one is good for.</span></button></li>
+          <li><button type="button" aria-pressed="false" data-clip="04-answers-store-questions" data-caption="&ldquo;What's your return policy?&rdquo; answered from the store's own information.">
+            <span class="s-title">Answers store questions</span><span class="s-text">Shipping, returns and contact details, from your own policies.</span></button></li>
+          <li><button type="button" aria-pressed="false" data-clip="05-sizes-and-cart" data-caption="Two tees in size M go into the cart. The assistant asks which size before adding.">
+            <span class="s-title">Handles sizes and the cart</span><span class="s-text">Asks which size or colour, then adds it for them.</span></button></li>
+          <li><button type="button" aria-pressed="false" data-clip="06-checkout-and-order" data-caption="Address and email in the chat, payment through Stripe, order confirmed.">
+            <span class="s-title">Takes the order</span><span class="s-text">Checkout with Stripe without leaving the chat.</span></button></li>
+          <li><button type="button" aria-pressed="false" data-clip="07-your-team-joins-the-chat" data-caption="The shopper asks for a person. You get notified and reply from your dashboard, straight into their chat.">
+            <span class="s-title">Brings you in when needed</span><span class="s-text">Hands over to a person by email or Slack alert.</span></button></li>
+        </ol>
+
+        <figure class="player">
+          <div class="screen">
+            <video id="clip" muted playsinline loop preload="metadata" poster="media/02-finds-products-with-photos-chat.jpg" aria-describedby="clip-caption">
+              <source src="media/02-finds-products-with-photos-chat.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption id="clip-caption">&ldquo;A gift for someone who loves cooking, under $50.&rdquo; The assistant searches the catalog and answers with photos.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="counter-title">
+    <div class="wrap">
+      <h2 id="counter-title">What you see behind the counter</h2>
+      <p class="section-intro">A dashboard for orders, conversations and settings. No code or config files.</p>
+
+      <div class="counter-rows">
+        <div class="counter-row">
+          <div class="counter-text">
+            <h3>Learn what shoppers wanted and couldn't find</h3>
+            <p>Every request your store couldn't answer is listed, with how often it was asked. It's a stocking list written by your own customers.</p>
+          </div>
+          <div class="screen"><video muted playsinline loop preload="none" controls poster="media/13-products-customers-want.jpg"><source src="media/13-products-customers-want.mp4" type="video/mp4"></video></div>
+        </div>
+        <div class="counter-row">
+          <div class="counter-text">
+            <h3>Step into any conversation</h3>
+            <p>Read every chat. When a shopper asks for a person or has a problem the assistant can't solve, you get an email or Slack alert and reply from the dashboard.</p>
+          </div>
+          <div class="screen"><video muted playsinline loop preload="none" controls poster="media/07-your-team-joins-the-chat.jpg"><source src="media/07-your-team-joins-the-chat.mp4" type="video/mp4"></video></div>
+        </div>
+        <div class="counter-row">
+          <div class="counter-text">
+            <h3>It never invents products</h3>
+            <p>Answers come from your catalog and your store information. When you don't carry something, it says so instead of guessing, and offers what you do have.</p>
+          </div>
+          <div class="screen"><video muted playsinline loop preload="none" controls poster="media/04-answers-store-questions.jpg"><source src="media/04-answers-store-questions.mp4" type="video/mp4"></video></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-white" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <h2 id="setup-title">Live on your store this week</h2>
+      <p class="section-intro">We do the setup with you. You don't need a developer.</p>
+      <ol class="setup">
+        <li>
+          <h3>Send your product list</h3>
+          <p>A CSV or Excel file, or your Shopify product export as it is. Sizes and colours stay grouped as options of one product.</p>
+        </li>
+        <li>
+          <h3>We set it up in your colours</h3>
+          <p>We add your shipping, returns and contact details, match your brand colour, and connect Stripe for payments.</p>
+        </li>
+        <li>
+          <h3>Paste one line on your site</h3>
+          <p>A chat button appears in the corner of every page, full screen on phones.</p>
+          <code class="snippet">&lt;script src="https://chat.yourstore.com/widget.js" async&gt;&lt;/script&gt;</code>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <h2 id="pricing-title">Simple pricing</h2>
+      <p class="section-intro">No per-conversation fees from us. You pay for setup once, then a flat monthly fee.</p>
+
+      <div class="prices">
+        <div class="price">
+          <h3>Setup</h3>
+          <div class="amount">$400</div>
+          <div class="per">one time</div>
+          <ul>
+            <li>Your full catalog imported</li>
+            <li>Store information, brand colour and Stripe connected</li>
+            <li>Installed on your website and tested with you</li>
+          </ul>
+        </div>
+        <div class="price">
+          <h3>Managed</h3>
+          <div class="amount">$99</div>
+          <div class="per">per month</div>
+          <ul>
+            <li>We host, update and watch it for you</li>
+            <li>Product and policy changes on request</li>
+            <li>A monthly email of what shoppers asked for</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pilot">
+        <p><strong>Free 30-day pilot for the first five stores.</strong><br>Full setup at no cost. In return, we ask for honest feedback and permission to share your results.</p>
+        <a class="btn btn-primary" href="mailto:adarsha@commerceagent.co?subject=Pilot%20for%20my%20store">Apply for the pilot</a>
+      </div>
+      <p class="ai-cost">The AI itself is billed by Anthropic straight to your own account, at cost. A daily spending cap and per-visitor limits keep it predictable. In the demo store a typical chat costs a few cents.</p>
+    </div>
+  </section>
+
+  <section class="section-white" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Questions store owners ask</h2>
+      <div class="faq">
+        <details>
+          <summary>Will it make things up?</summary>
+          <p>It only recommends products from your catalog and quotes your own store information. If you don't sell something, it tells the shopper so. Those requests then show up in your dashboard.</p>
+        </details>
+        <details>
+          <summary>Do I need Shopify?</summary>
+          <p>No. It works on any website where you can paste one line of code: Shopify, WooCommerce, Squarespace, Wix or a custom site. Shopify product exports import as they are.</p>
+        </details>
+        <details>
+          <summary>How much will the AI cost me?</summary>
+          <p>You set a daily spending cap, and each visitor has a message limit, so a busy day can't surprise you. The dashboard shows the AI cost per chat.</p>
+        </details>
+        <details>
+          <summary>How do payments work?</summary>
+          <p>Through your own Stripe account. Money goes straight to you. You get an email for every new order and mark orders shipped from the dashboard, which emails the customer.</p>
+        </details>
+        <details>
+          <summary>What happens when a shopper wants a real person?</summary>
+          <p>The assistant hands the chat over and alerts you by email or Slack. You reply from the dashboard, and your message appears in the shopper's chat.</p>
+        </details>
+        <details>
+          <summary>Who owns the data?</summary>
+          <p>You do. Your catalog, orders and conversations stay in your store's own database, and we don't use them for anything else.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title">See it working with your own products</h2>
+      <p class="section-intro">Send us your store's address. We'll record a short video of the assistant answering shoppers' questions about your products. It's free.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="mailto:adarsha@commerceagent.co?subject=Free%20video%20for%20my%20store">Ask for your free video</a>
+        <a class="btn btn-quiet" href="mailto:adarsha@commerceagent.co?subject=About%20my%20store">Email Adarsha</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Commerce Agent, an AI sales assistant for online stores.</span>
+    <a href="mailto:adarsha@commerceagent.co">adarsha@commerceagent.co</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var video = document.getElementById('clip');
+    var caption = document.getElementById('clip-caption');
+    var buttons = document.querySelectorAll('#steps button');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        var name = btn.getAttribute('data-clip');
+        video.poster = 'media/' + name + '-chat.jpg';
+        video.src = 'media/' + name + '-chat.mp4';
+        caption.innerHTML = btn.getAttribute('data-caption');
+        if (!reduce) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+        else { video.controls = true; }
+      });
+    });
+    // The receipt prints once, when it first comes into view.
+    var receipt = document.querySelector('.print');
+    if ('IntersectionObserver' in window) {
+      var ro = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { receipt.classList.add('go'); ro.disconnect(); }
+      }, { threshold: 0.3 });
+      ro.observe(receipt);
+    } else { receipt.classList.add('go'); }
+
+    // The first clip plays only once it scrolls into view, and stops when it leaves.
+    if ('IntersectionObserver' in window && !reduce) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+          else { video.pause(); }
+        });
+      }, { threshold: 0.5 }).observe(video);
+    } else { video.controls = true; }
+  })();
+</script>
+</body>
+</html>

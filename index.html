@@ -236,6 +236,7 @@
   footer { padding: 36px 0 48px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   footer a { color: var(--muted); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
   /* Responsive */
   @media (max-width: 900px) {
@@ -479,9 +480,16 @@
 <footer>
   <div class="wrap">
     <span>Commerce Agent, an AI sales assistant for online stores.</span>
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
-    <a href="mailto:adarsha@commerceagent.co">adarsha@commerceagent.co</a>
+    <nav class="foot-links" aria-label="Social media">
+      <a href="https://www.youtube.com/@commerceagent">YouTube</a>
+      <a href="https://www.instagram.com/commerceagent.ai/">Instagram</a>
+      <a href="https://www.facebook.com/profile.php?id=61595151311342">Facebook</a>
+    </nav>
+    <div class="foot-links">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="mailto:adarsha@commerceagent.co">adarsha@commerceagent.co</a>
+    </div>
   </div>
 </footer>
 

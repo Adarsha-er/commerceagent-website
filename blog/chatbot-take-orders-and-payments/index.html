@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a chatbot take orders and payment inside the chat?</title>
+<meta name="description" content="Yes, but card details usually go on a secure payment page. How chat orders work step by step, what Chatty, Shopify and ChatGPT do, and what to ask first.">
+<link rel="canonical" href="https://commerceagent.co/blog/chatbot-take-orders-and-payments/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Commerce Agent">
+<meta property="og:title" content="Can a chatbot take orders and payment inside the chat?">
+<meta property="og:description" content="Yes, but card details usually go on a secure payment page. How chat orders work step by step, what Chatty, Shopify and ChatGPT do, and what to ask first.">
+<meta property="og:url" content="https://commerceagent.co/blog/chatbot-take-orders-and-payments/">
+<meta property="og:image" content="https://commerceagent.co/blog/chatbot-take-orders-and-payments/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Can a chatbot take orders and payment inside the chat?",
+      "description": "Yes, but card details usually go on a secure payment page. How chat orders work step by step, what Chatty, Shopify and ChatGPT do, and what to ask first.",
+      "image": [
+        "https://commerceagent.co/blog/chatbot-take-orders-and-payments/cover.png"
+      ],
+      "datePublished": "2026-12-29",
+      "dateModified": "2026-12-29",
+      "mainEntityOfPage": "https://commerceagent.co/blog/chatbot-take-orders-and-payments/",
+      "author": {
+        "@type": "Person",
+        "name": "Adarsha",
+        "url": "https://commerceagent.co/"
+      },
+      "publisher": {
+        "@id": "https://commerceagent.co/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://commerceagent.co/#organization",
+      "name": "Commerce Agent",
+      "url": "https://commerceagent.co/",
+      "logo": "https://commerceagent.co/favicon.svg",
+      "sameAs": [
+        "https://www.youtube.com/@commerceagent",
+        "https://www.instagram.com/commerceagent.ai/"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://commerceagent.co/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://commerceagent.co/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Can a chatbot take orders and payment inside the chat?",
+          "item": "https://commerceagent.co/blog/chatbot-take-orders-and-payments/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="Commerce Agent home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f4e8c"/><path d="M8 11.5c0-1.9 1.6-3.5 3.5-3.5h9c1.9 0 3.5 1.6 3.5 3.5v6c0 1.9-1.6 3.5-3.5 3.5H14l-4.6 3.6c-.5.4-1.4 0-1.4-.7z" fill="#fff"/><path d="M12.5 14.5h7" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Commerce Agent
+    </a>
+    <nav class="head-links" aria-label="Main">
+      <a class="hide-sm" href="/#how-it-sells">How it sells</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/blog/">Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <article class="article">
+    <div class="text">
+      <header>
+        <h1>Can a chatbot take orders and payment inside the chat?</h1>
+        <p class="lede">The order, yes. The card number is a separate step, and you should be glad it is.</p>
+        <p class="byline">By Adarsha, founder of Commerce Agent. <time datetime="2026-12-29">29 December 2026</time>.</p>
+      </header>
+
+      <div class="short">
+        <p><strong>The short answer:</strong> yes, a chatbot can take a whole order in the chat: product, size, quantity, address and email. For the payment, it usually sends the shopper to a secure page to enter their card.</p>
+        <p><strong>How ours does it:</strong> Commerce Agent collects the order in the chat, then shows a Pay button that opens Stripe’s payment page. The money goes to your own Stripe account, and the chat confirms the order once Stripe says it’s paid.</p>
+      </div>
+
+      <h2>Three things “checkout in chat” can mean</h2>
+      <p>Chatbot companies use the same words for very different things, so ask which one you’re getting.</p>
+      <div class="scroll" role="region" aria-label="Three kinds of chat checkout" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">What the chatbot does</th><th scope="col">What the shopper still has to do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sends a link to your checkout</th><td>Fill in the address, delivery and card on your store’s normal checkout page</td></tr>
+          <tr class="ours"><th scope="row">Takes the order, then opens a payment page (ours)</th><td>Enter the card. The address and email are already done.</td></tr>
+          <tr><th scope="row">Takes the payment in the chat</th><td>Approve it, usually with a saved card or wallet</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The first kind is common on Shopify. <a href="https://apps.shopify.com/chatty">Chatty</a>, for example, says its AI recommends products, applies discounts and sends checkout links. Your Shopify checkout then handles delivery and tax as usual, which is a real advantage.</p>
+      <p>The third kind is newer. Shopify has <a href="https://shopify.dev/docs/agents/carts-and-checkout/checkout-mcp">tools that let an approved AI agent submit a payment</a>, and they send the shopper to the store’s own checkout when something needs their attention.</p>
+
+      <h2>A chat order, step by step</h2>
+      <p>This is how an order runs in Commerce Agent. The picture is from our demo store.</p>
+      <ol>
+        <li>The shopper asks for something. The assistant finds it in your catalog and asks for the size or colour if there’s a choice.</li>
+        <li>It adds the item to the cart after checking that it’s in stock.</li>
+        <li>It asks for a name, email and delivery address.</li>
+        <li>It repeats the cart, the total and the address, and waits for a clear yes.</li>
+        <li>The chat shows a button: “Pay securely with Stripe”. In the chat box on your website, this opens in a new tab.</li>
+        <li>Stripe confirms the payment. Only then is the order marked as paid, and you get an email.</li>
+      </ol>
+      <figure>
+        <img src="order-summary.jpg" width="446" height="620" alt="The assistant lists two Organic Logo Tees in medium, a total of $48.00 and the delivery address, then asks: Shall I place the order?" loading="lazy">
+      </figure>
+      <p>While the shopper pays, the items are held for them. If they change their mind, or about 30 minutes go by, the order is cancelled, the stock is released and the items go back in their cart.</p>
+
+      <h2>Why the card goes on a separate page</h2>
+      <p>A chat is saved so that you can read it later. If a shopper typed a card number into it, that number would sit in your chat history. On Stripe’s page the card details go straight to Stripe, and neither the chatbot nor your store sees them.</p>
+      <p>So test this before you buy any chatbot: if it ever asks a shopper to type a card number as a message, don’t use it.</p>
+
+      <h2>What happened when ChatGPT tried it</h2>
+      <p>In September 2025, ChatGPT launched Instant Checkout, which let people buy from some stores without leaving the conversation. In March 2026 OpenAI <a href="https://www.macrumors.com/2026/03/25/chatgpt-revamps-shopping-features/">moved away from it</a> and turned its attention to helping people find products, with stores using their own checkouts.</p>
+      <p>A chatbot on your own website is a different case, because the shopper is already in your store. Still, it’s a good reason not to choose a tool only because it promises payment in the chat.</p>
+
+      <h2>When a chat order isn’t the best choice</h2>
+      <p>Your normal checkout may do things a chatbot doesn’t. With ours, the shopper pays the cart total, and <strong>delivery charges and sales tax aren’t added on top</strong>. It has no discount codes. Orders appear in the Commerce Agent dashboard, and they aren’t copied into Shopify.</p>
+      <p>That works for a store with free delivery and prices that already include tax. If you charge delivery by weight, collect tax by state or run your warehouse from Shopify, a chatbot that sends shoppers to your Shopify checkout will suit you better today.</p>
+
+      <h2>What to ask before you choose</h2>
+      <ul>
+        <li>Where does the shopper type their card number?</li>
+        <li>Whose account does the money go to, and does the chatbot company take a share? We don’t take one. Stripe’s own fees still apply.</li>
+        <li>Are delivery, tax and discounts included in the total?</li>
+        <li>Where does the order show up, and does your stock go down with it?</li>
+        <li>What happens if the shopper leaves halfway?</li>
+      </ul>
+      <p>Then place a test order yourself, and cancel one halfway through. If you’re comparing prices too, we’ve written about <a href="/blog/ai-chatbot-cost-online-store/">what AI chatbots for online stores cost</a>.</p>
+
+      <aside class="cta" aria-labelledby="cta-title">
+        <h2 id="cta-title">See it with your own products</h2>
+        <p>Send us your store’s address. We’ll record a short video of the assistant helping a shopper with your products. It’s free.</p>
+        <a class="btn" href="mailto:adarsha@commerceagent.co?subject=Free%20video%20for%20my%20store">Ask for your free video</a>
+      </aside>
+    </div>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Commerce Agent, an AI sales assistant for online stores.</span>
+    <div class="foot-links">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="mailto:adarsha@commerceagent.co">adarsha@commerceagent.co</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
